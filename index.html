@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار المعالجات الدقيقة 8086</title>
+<meta name="claude:search" content="اختبار تفاعلي من 50 سؤال اختيار من متعدد عن معالج 8086، مع تصحيح فوري وترجمة عربية للأسئلة ونتيجة نهائية ومراجعة الأخطاء.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exam-room focused, encouraging
+   IDEA: a precision meter — each answer moves the needle on a scale
+   PICTURE: the question card itself, big option buttons, live scale above
+   COLOUR and TYPE: aluminium ground, black ink, orange pointer; Cairo (Arabic) + Geist (English)
+   LAYOUT: one centred column, scale → question → options → nav */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1e2023);--ink:light-dark(#111,#eceef0);--mute:light-dark(#5d6168,#9a9fa7);--line:light-dark(#d3d5d9,#2e3136);--or:#ff4f00;--ok:light-dark(#0f7a3d,#3ccf7a);--bad:light-dark(#c4161c,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,system-ui,sans-serif;overflow-x:clip}
+.en{font-family:Geist,system-ui,sans-serif;direction:ltr;text-align:left}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 60px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+h1{font-size:clamp(28px,6vw,44px);line-height:1.1;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 22px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.pick button{min-height:64px;border:2px solid var(--line);background:var(--card);border-radius:14px;font-weight:600;padding:8px}
+.pick button small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.pick button[aria-pressed=true]{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
+.opts{display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:15px}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.opts input{width:20px;height:20px;accent-color:var(--or)}
+.pick .all{grid-column:1/-1}
+.badge{display:inline-block;font-size:12px;font-weight:600;background:var(--or);color:#fff;border-radius:999px;padding:0 8px;margin-inline-start:4px;vertical-align:2px}
+.note34{font-size:14px;color:var(--mute);margin:-4px 0 10px;display:none}
+.note34.on{display:block}
+@media(max-width:560px){.pick{grid-template-columns:1fr 1fr}}
+</style>
+<header>
+  <h1>اختبار المعالجات الدقيقة 8086</h1>
+  <p class="sub">أسئلة اختيار من متعدد · تصحيح فوري بعد كل إجابة</p>
+  <div class="pick" id="pick">
+<button data-l="1" aria-pressed="false">القسم 1<small>المعمارية والعنونة · 25</small></button>
+<button data-l="2" aria-pressed="false">القسم 2<small>التعليمات والمقاطعات · 25</small></button>
+<button data-l="all" aria-pressed="true" class="all">كل الأسئلة<small>50 سؤال</small></button></div>
+<p id="note34" hidden></p>
+<div class="opts">
+    <label><input type="checkbox" id="shuf" checked> خلط ترتيب الأسئلة</label>
+    <label><input type="checkbox" id="shufO"> خلط الخيارات</label>
+    <label><input type="checkbox" id="tr"> ترجمة كل الأسئلة</label>
+  </div>
+</header>
+
+<style>
+.meter{margin:26px 0 14px}
+.scale{position:relative;height:38px;border-bottom:2px solid var(--ink)}
+.ticks{position:absolute;inset:auto 0 0 0;height:100%;display:flex;justify-content:space-between;align-items:flex-end}
+.ticks i{width:1px;background:var(--ink);height:10px;opacity:.55}
+.ticks i:nth-child(5n+1){height:18px;opacity:1}
+.needle{position:absolute;bottom:-2px;width:3px;height:38px;background:var(--or);transition:inset-inline-start .35s ease;border-radius:2px}
+.needle::after{content:"";position:absolute;top:-6px;left:-4px;width:11px;height:11px;border-radius:50%;background:var(--or)}
+.read{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:15px;color:var(--mute)}
+.read b{color:var(--ink);font-family:Geist,sans-serif;font-weight:600}
+</style>
+<div class="meter" id="meter">
+  <div class="scale"><div class="ticks" id="ticks"></div><div class="needle" id="needle"></div></div>
+  <div class="read"><span>الأسئلة <b id="pos">1–10 / 70</b></span><span>الصحيحة <b id="sc">0</b> · الخاطئة <b id="wr">0</b></span></div>
+</div>
+
+<style>
+.card{background:var(--card);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 1px 0 var(--line),0 12px 30px -18px rgba(0,0,0,.35)}
+.tag{display:inline-block;font-size:13px;color:var(--mute);margin-bottom:10px}
+.q{font-size:clamp(18px,3.6vw,22px);font-weight:600;line-height:1.45;margin:0 0 18px}
+.ch{display:grid;gap:10px}
+.ch button{display:flex;gap:12px;align-items:center;width:100%;min-height:54px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:transparent;text-align:left;font-size:16px}
+.ch button .k{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:14px}
+.ch button:not(:disabled):hover{border-color:var(--or)}
+.ch button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.ch button.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.ch button.bad .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.ch button:disabled{cursor:default}
+.ch .tx{display:flex;flex-direction:column;flex:1;gap:2px}
+.ar{display:none;direction:rtl;text-align:right;font-family:Cairo,sans-serif;color:var(--mute)}
+body.tr .rev .ar,.qb.show-ar .ar{display:block}
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.qh .tag{margin:0}
+.trb{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-size:14px;font-weight:600;cursor:pointer}
+.trb[aria-pressed=true]{border-color:var(--or);color:var(--or)}
+.qa{font-size:clamp(16px,3.2vw,19px);line-height:1.6;margin:-8px 0 18px;padding-top:8px;border-top:1px dashed var(--line)}
+.ch .ar{font-size:15px}
+.fb{min-height:28px;margin-top:14px;font-weight:600}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+#list{display:grid;gap:14px}
+.qb{scroll-margin-top:16px}
+.qb .num{font:600 14px Geist,sans-serif;color:var(--or);margin-inline-end:6px}
+.pg{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;font-weight:600}
+.pg small{color:var(--mute);font-weight:400}
+.left{text-align:center;color:var(--mute);font-size:14px;margin:10px 0 0;min-height:20px}
+.nav button{min-height:48px;padding:0 22px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.nav .go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav button:disabled{opacity:.4;cursor:default}
+</style>
+<main id="quiz">
+  <div class="pg" id="pg"></div>
+  <div id="list"></div>
+  <div class="nav">
+    <button id="prev">العشرة السابقة</button>
+    <button id="next" class="go">العشرة التالية</button>
+  </div>
+  <p class="left" id="left"></p>
+</main>
+
+<style>
+.res{display:none;text-align:center}
+.big{font:600 clamp(56px,14vw,96px)/1 Geist,sans-serif;margin:8px 0;color:var(--or)}
+.res p{margin:4px 0 18px;color:var(--mute)}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+.acts button{min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.acts .go{background:var(--or);border-color:var(--or);color:#fff}
+.rev{text-align:start;display:grid;gap:10px}
+.rev div{border-inline-start:4px solid var(--bad);background:var(--bg);border-radius:10px;padding:10px 14px}
+.rev .en{font-weight:600;margin:0 0 4px}
+.rev small{display:block;font-family:Geist,sans-serif;direction:ltr;text-align:left}
+.rev .y{color:var(--bad)}.rev .c{color:var(--ok)}
+</style>
+<section class="card res" id="res">
+  <h2 style="margin:0">النتيجة</h2>
+  <div class="big" id="pct"></div>
+  <p id="msg"></p>
+  <div class="acts">
+    <button class="go" id="again">إعادة الاختبار</button>
+    <button id="wrongOnly">إعادة الأسئلة الخاطئة فقط</button>
+  </div>
+  <div class="rev" id="rev"></div>
+</section>
+
+</div>
+<script>
+{
+const ALL=[{"q": "The size of the data bus in 8086 microprocessors is:", "o": ["4-bit", "8-bit", "16-bit", "32-bit", "24-bit"], "a": 2, "qa": "حجم ناقل البيانات في 8086 هو:", "oa": ["", "", "", "", ""], "lec": 1, "n": 1, "note": ""}, {"q": "The address bus of the 8086 microprocessor is:", "o": ["16-bit", "32-bit", "18-bit", "24-bit", "20-bit"], "a": 4, "qa": "ناقل العناوين في 8086 هو:", "oa": ["", "", "", "", ""], "lec": 1, "n": 2, "note": ""}, {"q": "The maximum memory that can be addressed by 8086 is:", "o": ["64 KB", "128 KB", "512 KB", "1 MB", "256 KB"], "a": 3, "qa": "أقصى ذاكرة يعنونها 8086 هي:", "oa": ["", "", "", "", ""], "lec": 1, "n": 3, "note": ""}, {"q": "The 8086 microprocessor is divided into:", "o": ["ALU and Control Unit", "Memory Buffer Register and ALU", "Register Unit and ALU", "Cache and Execution Unit", "BIU and EU"], "a": 4, "qa": "ينقسم معالج 8086 إلى:", "oa": ["وحدة ALU ووحدة التحكم", "مسجل عازل الذاكرة و ALU", "وحدة المسجلات و ALU", "الذاكرة المخبئية ووحدة التنفيذ", "وحدة BIU و EU"], "lec": 1, "n": 4, "note": ""}, {"q": "BIU in 8086 stands for:", "o": ["Binary Interface Unit", "Bus Interface Unit", "Basic Input Unit", "Buffer Interface Unit", "Binary Input Unit"], "a": 1, "qa": "الاختصار BIU يعني:", "oa": ["وحدة الواجهة الثنائية", "وحدة واجهة الناقل", "وحدة الإدخال الأساسية", "وحدة واجهة العازل", "وحدة الإدخال الثنائية"], "lec": 1, "n": 5, "note": ""}, {"q": "Which 8086 part generates the physical address?", "o": ["Execution Unit", "Control Unit", "ALU", "Bus Interface Unit", "Segment Registers"], "a": 3, "qa": "أي جزء يولّد العنوان الفيزيائي؟", "oa": ["وحدة التنفيذ", "وحدة التحكم", "وحدة الحساب والمنطق", "وحدة واجهة الناقل", "مسجلات المقاطع"], "lec": 1, "n": 6, "note": ""}, {"q": "The instruction queue size of 8086 is:", "o": ["4 bytes", "6 bytes", "8 bytes", "16 bytes", "1 byte"], "a": 1, "qa": "حجم طابور التعليمات هو:", "oa": ["4 بايت", "6 بايت", "8 بايت", "16 بايت", "1 بايت"], "lec": 1, "n": 7, "note": ""}, {"q": "Which register holds the offset address of the next instruction to be fetched?", "o": ["IP", "SP", "BP", "SI", "DI"], "a": 0, "qa": "أي مسجل يحمل إزاحة التعليمة التالية المطلوب جلبها؟", "oa": ["", "", "", "", ""], "lec": 1, "n": 8, "note": ""}, {"q": "Which segment register is used for instruction fetch?", "o": ["DS", "ES", "SS", "CS", "IR"], "a": 3, "qa": "أي مسجل مقطع يُستخدم لجلب التعليمات؟", "oa": ["", "", "", "", ""], "lec": 1, "n": 9, "note": ""}, {"q": "The physical address in 8086 is calculated as:", "o": ["Segment content + Offset", "Segment content × 10H + Offset", "Segment content × 16 + Offset", "Both B and C", "Offset"], "a": 3, "qa": "يُحسب العنوان الفيزيائي كالتالي:", "oa": ["محتوى المقطع + الإزاحة", "محتوى المقطع × 10H + الإزاحة", "محتوى المقطع × 16 + الإزاحة", "كلا B و C", "الإزاحة"], "lec": 1, "n": 10, "note": ""}, {"q": "Which of the following is not a general-purpose register?", "o": ["AX", "BX", "DS", "CX", "DX"], "a": 2, "qa": "أيٌّ مما يلي ليس مسجلاً عام الأغراض؟", "oa": ["", "", "", "", ""], "lec": 1, "n": 11, "note": ""}, {"q": "The segment register used for storing data is:", "o": ["CS", "DS", "ES", "Both A and B", "Both B and C"], "a": 4, "qa": "مسجل المقطع المستخدم لخزن البيانات هو:", "oa": ["", "", "", "كلا A و B", "كلا B و C"], "lec": 1, "n": 12, "note": "ملاحظة: DS هو مقطع البيانات و ES المقطع الإضافي، وإذا قصد الأستاذ الأساسي فقط فالجواب B."}, {"q": "Which part of 8086 executes instructions?", "o": ["BIU", "EU", "ALU only", "Control Unit", "MBR"], "a": 1, "qa": "أي جزء ينفذ التعليمات؟", "oa": ["وحدة BIU", "وحدة EU", "ALU فقط", "وحدة التحكم", ""], "lec": 1, "n": 13, "note": ""}, {"q": "The function of the instruction queue is to:", "o": ["Store operands", "Store results", "Improve execution speed", "Generate addresses", "Decode the instruction"], "a": 2, "qa": "وظيفة طابور التعليمات هي:", "oa": ["خزن المعاملات", "خزن النتائج", "تحسين سرعة التنفيذ", "توليد العناوين", "فك شفرة التعليمة"], "lec": 1, "n": 14, "note": ""}, {"q": "Which addressing mode is used in: MOV AX, [BX]", "o": ["Immediate", "Direct", "Register", "Register Indirect", "Indexed"], "a": 3, "qa": "ما نمط العنونة في التعليمة؟", "oa": ["فوري", "مباشر", "مسجل", "غير مباشر بالمسجل", "مفهرس"], "lec": 1, "n": 15, "note": ""}, {"q": "If DS = A000h and offset = 0800h, the physical address is:", "o": ["A800h", "A0800h", "8A000h", "A800h", "8A000h"], "a": 1, "qa": "ما العنوان الفيزيائي؟", "oa": ["", "", "", "", ""], "lec": 1, "n": 16, "note": ""}, {"q": "If DS = 7000h and offset = 0400h, the upper range of the data segment is:", "o": ["4FFFFh", "7FFFh", "7FFFFh", "74FFFh", "4FFFh"], "a": 2, "qa": "ما الحد الأعلى لمقطع البيانات؟", "oa": ["", "", "", "", ""], "lec": 1, "n": 17, "note": ""}, {"q": "If DS = 7000h and offset = 0400h, the lower range of the data segment is:", "o": ["7000h", "70000h", "4000h", "40000h", "7400h"], "a": 1, "qa": "ما الحد الأدنى لمقطع البيانات؟", "oa": ["", "", "", "", ""], "lec": 1, "n": 18, "note": ""}, {"q": "If DS = 7000 and offset = 0400h, the effective logical address is:", "o": ["7000:0400", "70000:0400", "4000", "40000h:7000", "7000"], "a": 0, "qa": "ما العنوان المنطقي؟", "oa": ["", "", "", "", ""], "lec": 1, "n": 19, "note": ""}, {"q": "The Instruction Register holds:", "o": ["The offset", "The instruction currently executed", "The logical address", "The next instruction to be executed", "The temporary results"], "a": 1, "qa": "مسجل التعليمات يحمل:", "oa": ["الإزاحة", "التعليمة التي تُنفَّذ حالياً", "العنوان المنطقي", "التعليمة التالية للتنفيذ", "النتائج المؤقتة"], "lec": 1, "n": 20, "note": ""}, {"q": "The Intel 8086 microprocessor chip has:", "o": ["20 pins", "30 pins", "40 pins", "28 pins", "32 pins"], "a": 2, "qa": "رقاقة 8086 تحتوي على:", "oa": ["20 طرف", "30 طرف", "40 طرف", "28 طرف", "32 طرف"], "lec": 1, "n": 21, "note": ""}, {"q": "P1: After MOV AX, [2233h], the value of AX is: [CS=1000h, DS=7000h, [72233]=A0, [72234]=10, [12233]=B5, [12234]=08, AX=1010, BX=A020]", "o": ["AX=A010", "AX=10A0", "AX=2233", "AX=08B5", "2210"], "a": 1, "qa": "قيمة AX بعد التنفيذ:", "oa": ["", "", "", "", ""], "lec": 1, "n": 22, "note": ""}, {"q": "P1: After MOV BX, 1234h, the value of BX is: [CS=1000h, DS=7000h, [72233]=A0, [72234]=10, [12233]=B5, [12234]=08, AX=1010, BX=A020]", "o": ["BX=A010h", "BX=10A0h", "BX=1234h", "BX=08B5h", "1210h"], "a": 2, "qa": "قيمة BX بعد التنفيذ:", "oa": ["", "", "", "", ""], "lec": 1, "n": 23, "note": ""}, {"q": "P1: After ADD AX, BX, the value of AX is: [CS=1000h, DS=7000h, [72233]=A0, [72234]=10, [12233]=B5, [12234]=08, AX=1010, BX=A020]", "o": ["AX=A010", "AX=10A0", "AX=B020", "AX=B030", "B0A0"], "a": 3, "qa": "قيمة AX بعد الجمع (بالقيم الأصلية):", "oa": ["", "", "", "", ""], "lec": 1, "n": 24, "note": "محسوبة من القيم الأصلية في P1: 1010 + A020."}, {"q": "P1: After MOV AL, BH then MOV AH, 44h, the value of AX is: [CS=1000h, DS=7000h, [72233]=A0, [72234]=10, [12233]=B5, [12234]=08, AX=1010, BX=A020]", "o": ["A044", "20A0", "44A0", "4420", "2020"], "a": 2, "qa": "قيمة AX بعد التعليمتين:", "oa": ["", "", "", "", ""], "lec": 1, "n": 25, "note": ""}, {"q": "Which of the following is an unconditional branch instruction?", "o": ["JE", "JZ", "JO", "CALL", "JLE"], "a": 3, "qa": "أيٌّ مما يلي تعليمة تفرع غير مشروط؟", "oa": ["", "", "", "", ""], "lec": 2, "n": 26, "note": ""}, {"q": "At the end of a subroutine, the ……… instruction must be executed.", "o": ["END", "STOP", "RET", "JUMP", "CALL"], "a": 2, "qa": "في نهاية الإجراء الفرعي يجب تنفيذ تعليمة:", "oa": ["", "", "", "", ""], "lec": 2, "n": 27, "note": ""}, {"q": "If a NEAR procedure is called from the main program, the stack pointer must point to:", "o": ["IP", "CS", "Flag", "SP+1", "SP+2"], "a": 0, "qa": "عند استدعاء إجراء NEAR، يؤشر SP على:", "oa": ["", "", "", "", ""], "lec": 2, "n": 28, "note": ""}, {"q": "When executing INT 5H, the physical address of the interrupt vector is:", "o": ["0000:0005h", "00005h", "00010h", "00014h", "0000:0020h"], "a": 3, "qa": "عنوان متجه المقاطعة INT 5H هو:", "oa": ["", "", "", "", ""], "lec": 2, "n": 29, "note": "5 × 4 = 20 = 14h. الملف مأشّر 00020h وهو خطأ، فبدّلت الخيار D."}, {"q": "In the LOOP instruction, the loop count is controlled by decrementing the ……… register.", "o": ["IP", "CX", "DX", "AX", "SP"], "a": 1, "qa": "عدد مرات LOOP يتحكم به إنقاص المسجل:", "oa": ["", "", "", "", ""], "lec": 2, "n": 30, "note": ""}, {"q": "JP transfers execution to 'Label' if:", "o": ["PF=1", "PF=0", "CF=0", "CF=1", "OF=1"], "a": 0, "qa": "تقفز JP إذا كان:", "oa": ["", "", "", "", ""], "lec": 2, "n": 31, "note": ""}, {"q": "To execute an arithmetic shift right, the ……… instruction is used.", "o": ["SHR", "SAR", "ROR", "SHL", "SAL"], "a": 1, "qa": "للإزاحة الحسابية لليمين نستخدم:", "oa": ["", "", "", "", ""], "lec": 2, "n": 32, "note": ""}, {"q": "To rotate right through the carry flag, the ……… instruction is used.", "o": ["ROR", "RCL", "SHR", "RCR", "ROL"], "a": 3, "qa": "للتدوير لليمين عبر علم الحمل نستخدم:", "oa": ["", "", "", "", ""], "lec": 2, "n": 33, "note": ""}, {"q": "When dividing by zero, the ……… interrupt is invoked automatically.", "o": ["INT 01", "INT 03", "INT 04", "INT 05", "INT 00"], "a": 4, "qa": "عند القسمة على صفر تُستدعى:", "oa": ["", "", "", "", ""], "lec": 2, "n": 34, "note": ""}, {"q": "Which exceptional interrupt pauses code execution during debugging?", "o": ["Non maskable", "Breakpoint", "Divide Error", "Single step", "Overflow"], "a": 1, "qa": "أي مقاطعة توقف التنفيذ أثناء التنقيح؟", "oa": ["غير القابلة للحجب", "نقطة التوقف", "خطأ القسمة", "الخطوة المفردة", "الفيض"], "lec": 2, "n": 35, "note": ""}, {"q": "The lowest ……… bytes of physical memory are reserved for the interrupt vector table.", "o": ["512", "64K", "1024", "4K", "2048"], "a": 2, "qa": "كم بايت محجوز لجدول متجهات المقاطعة؟", "oa": ["", "", "", "", ""], "lec": 2, "n": 36, "note": ""}, {"q": "In the 8086 there are a total of ……… interrupts.", "o": ["64", "128", "256", "512", "1024"], "a": 2, "qa": "العدد الكلي للمقاطعات:", "oa": ["", "", "", "", ""], "lec": 2, "n": 37, "note": ""}, {"q": "What happens when an interrupt occurs?", "o": ["PUSH Flags", "Clear TF and IF", "PUSH CS and IP", "Jump to ISR", "All of above"], "a": 4, "qa": "ماذا يحدث عند حصول مقاطعة؟", "oa": ["دفع الأعلام للمكدس", "تصفير TF و IF", "دفع CS و IP للمكدس", "القفز إلى ISR", "كل ما سبق"], "lec": 2, "n": 38, "note": ""}, {"q": "Which interrupt cannot be disabled?", "o": ["INTR", "INT 21", "NMI", "TF", "All of above"], "a": 2, "qa": "أي مقاطعة لا يمكن تعطيلها؟", "oa": ["", "", "", "", "كل ما سبق"], "lec": 2, "n": 39, "note": ""}, {"q": "The stack pointer (SP) is ……… before any PUSH instruction.", "o": ["incremented by 1", "incremented by 2", "decremented by 1", "decremented by 2", "unchanged"], "a": 3, "qa": "قبل أي PUSH فإن SP:", "oa": ["يزداد بمقدار 1", "يزداد بمقدار 2", "ينقص بمقدار 1", "ينقص بمقدار 2", "لا يتغير"], "lec": 2, "n": 40, "note": ""}, {"q": "MUL multiplies an unsigned byte or word by register ………, and the most significant word of the result is stored in ………", "o": ["(AL, EX)", "(BL, CX)", "(AL, DX)", "(CL, AX)", "(AL, BX)"], "a": 2, "qa": "مسجلا تعليمة MUL هما:", "oa": ["", "", "", "", ""], "lec": 2, "n": 41, "note": ""}, {"q": "Which of the following is not a segment register?", "o": ["CS", "SS", "SP", "DS", "ES"], "a": 2, "qa": "أيٌّ مما يلي ليس مسجل مقطع؟", "oa": ["", "", "", "", ""], "lec": 2, "n": 42, "note": ""}, {"q": "Hardware interrupt requests from the INTR pin are ignored when:", "o": ["TF=0", "IF=0", "TF=1", "IF=1", "CF=0"], "a": 1, "qa": "تُهمل طلبات INTR عندما:", "oa": ["", "", "", "", ""], "lec": 2, "n": 43, "note": ""}, {"q": "The 8086 has ……… of operation.", "o": ["one mode", "Two modes", "Three modes", "Four modes", "Else"], "a": 1, "qa": "كم نمط تشغيل للمعالج 8086؟", "oa": ["نمط واحد", "نمطان", "ثلاثة أنماط", "أربعة أنماط", "غير ذلك"], "lec": 2, "n": 44, "note": ""}, {"q": "In string instructions, the source and destination operands are identified by:", "o": ["(DS:SI), (DS:DI)", "(DS:DI), (ES:SI)", "(DS:SI), (ES:DI)", "(ES:SI), (ES:DI)", "None of the mentioned"], "a": 2, "qa": "المصدر والوجهة في تعليمات السلاسل:", "oa": ["", "", "", "", "لا شيء مما ذُكر"], "lec": 2, "n": 45, "note": ""}, {"q": "Subtracting 3 memory locations from physical address 01000h gives:", "o": ["01003", "00997", "00FF7", "00FFD", "00FF8"], "a": 3, "qa": "طرح 3 مواقع من العنوان 01000h يعطي:", "oa": ["", "", "", "", ""], "lec": 2, "n": 46, "note": "01000h − 3 = 00FFDh. الملف مكتوب 00FFC وهو خطأ، فبدّلت الخيار D."}, {"q": "The BIU fetches ……… in a single memory cycle.", "o": ["1 byte", "2 bytes", "3 bytes", "4 bytes", "6 bytes"], "a": 1, "qa": "يجلب BIU في دورة ذاكرة واحدة:", "oa": ["1 بايت", "2 بايت", "3 بايت", "4 بايت", "6 بايت"], "lec": 2, "n": 47, "note": ""}, {"q": "The ……… is also responsible for generating bus control signals (memory and I/O read or write).", "o": ["EU", "ALU", "Flag", "MAR", "BIU"], "a": 4, "qa": "المسؤول عن توليد إشارات التحكم بالنواقل:", "oa": ["", "", "", "", ""], "lec": 2, "n": 48, "note": ""}, {"q": "When the EU executes a branch or jump, the BIU automatically resets the:", "o": ["SP", "Flag", "ALU", "Instruction queue", "All mentioned"], "a": 3, "qa": "عند تنفيذ قفز، يعيد BIU تصفير:", "oa": ["", "الأعلام", "", "طابور التعليمات", "كل ما ذُكر"], "lec": 2, "n": 49, "note": ""}, {"q": "If AL=11110000 and BL=00110000, what are CF and AF after ADD AL, BL?", "o": ["CF=0, AF=0", "CF=1, AF=1", "CF=0, AF=1", "CF=1, AF=0", "Not affected"], "a": 3, "qa": "ما حالة العلمين CF و AF بعد الجمع؟", "oa": ["", "", "", "", "لا تتأثر"], "lec": 2, "n": 50, "note": ""}];
+const $=id=>document.getElementById(id);
+const K="ABCDE";
+let lec="all",set=[],ans=[],cur=0,trq=[];
+const trOn=i=>trq[i]??document.body.classList.contains('tr');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function build(items){
+  set=($('shuf').checked?mix(items):[...items]).map(it=>{
+    let ord=[0,1,2,3,4];if($('shufO').checked&&!it.o.some(t=>/Both|All |None|Not affected|Else/i.test(t)))ord=mix(ord);
+    return {...it,o:ord.map(k=>it.o[k]),oa:ord.map(k=>it.oa[k]),a:ord.indexOf(it.a)}});
+  ans=set.map(()=>null);trq=[];cur=0;
+  $('quiz').style.display='';$('res').style.display='none';$('meter').style.display='';
+  $('ticks').innerHTML=set.map(()=>'<i></i>').join('')+'<i></i>';
+  show();
+}
+function start(){$('note34').classList.toggle('on',lec==='3'||lec==='4'||lec==='all');build(ALL.filter(x=>lec==='all'||x.lec==+lec))}
+const PER=10,pages=()=>Math.ceil(set.length/PER);
+function block(i){
+  const it=set[i],me=ans[i],d=document.createElement('section');d.className='card qb';d.dataset.q=i;
+  d.innerHTML='<div class="qh"><span class="tag"></span><button class="trb" type="button"></button></div><p class="q en"></p><p class="qa ar"></p><div class="ch">'+it.o.map((t,k)=>'<button data-i="'+k+'"><span class="k">'+K[k]+'</span><span class="tx"><span class="en"></span><span class="ar"></span></span></button>').join('')+'</div><div class="fb" aria-live="polite"></div>';
+  d.querySelector('.tag').textContent='سؤال '+it.n;
+  const q=d.querySelector('.q');q.innerHTML='<span class="num"></span>';q.firstChild.textContent=(i+1)+'.';q.append(it.q);
+  d.querySelector('.qa').textContent=it.qa;
+  const on=trOn(i),tb=d.querySelector('.trb');d.classList.toggle('show-ar',on);tb.setAttribute('aria-pressed',on);tb.textContent=on?'إخفاء الترجمة':'ترجمة السؤال';
+  [...d.querySelector('.ch').children].forEach((b,k)=>{b.querySelector('.en').textContent=it.o[k];
+    const a=b.querySelector('.ar');if(it.oa[k])a.textContent=it.oa[k];else a.remove();
+    if(me!==null){b.disabled=true;if(k===it.a)b.classList.add('ok');else if(k===me)b.classList.add('bad')}});
+  const fb=d.querySelector('.fb');
+  if(me===it.a){fb.textContent='إجابة صحيحة ✓';fb.className='fb ok'}
+  else if(me!==null){fb.textContent='إجابة خاطئة — الصحيح: '+K[it.a];fb.className='fb bad'}
+  if(me!==null&&it.note){const p=document.createElement('p');p.className='sub';p.textContent=it.note;d.append(p)}
+  return d;
+}
+function show(top){
+  const a=cur*PER,b=Math.min(a+PER,set.length),last=cur===pages()-1;
+  $('pg').innerHTML='<span></span><small></small>';
+  $('pg').firstChild.textContent='المجموعة '+(cur+1)+' من '+pages();
+  $('pg').lastChild.textContent='الأسئلة '+(a+1)+'–'+b;
+  const L=$('list');L.innerHTML='';for(let i=a;i<b;i++)L.append(block(i));
+  $('prev').disabled=cur===0;
+  $('next').textContent=last?'عرض النتيجة':'العشرة التالية';
+  meter();
+  if(top)$('pg').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function meter(){
+  const ok=ans.filter((a,i)=>a!==null&&a===set[i].a).length,done=ans.filter(a=>a!==null).length;
+  const a=cur*PER,b=Math.min(a+PER,set.length);
+  $('pos').textContent=(a+1)+'–'+b+' / '+set.length;$('sc').textContent=ok;$('wr').textContent=done-ok;
+  $('needle').style.insetInlineStart='calc('+(done/set.length*100)+'% - 1px)';
+  const rem=ans.slice(a,b).filter(x=>x===null).length;
+  $('left').textContent=rem?'باقي '+rem+' بدون إجابة في هذه المجموعة':'أكملت هذه المجموعة ✓';
+}
+$('list').addEventListener('click',e=>{const t=e.target.closest('.trb');if(t){const d=t.closest('.qb'),i=+d.dataset.q;trq[i]=!trOn(i);d.replaceWith(block(i));return}
+  const b=e.target.closest('.ch button');if(!b)return;const d=b.closest('.qb'),i=+d.dataset.q;
+  if(ans[i]!==null)return;ans[i]=+b.dataset.i;d.replaceWith(block(i));meter()});
+$('prev').onclick=()=>{if(cur>0){cur--;show(1)}};
+$('next').onclick=()=>{if(cur<pages()-1){cur++;show(1)}else result()};
+function result(){
+  const ok=ans.filter((a,i)=>a===set[i].a).length,p=Math.round(ok/set.length*100);
+  $('quiz').style.display='none';$('res').style.display='block';
+  $('pct').textContent=p+'%';
+  const skipped=ans.filter(a=>a===null).length;
+  $('msg').textContent=ok+' صحيحة من '+set.length+(skipped?' · '+skipped+' بدون إجابة':'')+' — '+(p>=90?'ممتاز!':p>=75?'جيد جداً':p>=50?'ناجح، راجع الأخطاء':'تحتاج مراجعة');
+  const wrong=set.map((it,i)=>({it,y:ans[i]})).filter(x=>x.y!==x.it.a);
+  $('wrongOnly').style.display=wrong.length?'':'none';
+  $('rev').innerHTML=wrong.map(()=>'<div><p class="en"></p><p class="ar" style="margin:0 0 4px"></p><small class="y"></small><small class="c"></small></div>').join('');
+  [...$('rev').children].forEach((d,i)=>{const {it,y}=wrong[i];
+    d.querySelector('p').textContent='Q'+it.n+'. '+it.q;
+    d.querySelector('p.ar').textContent=it.qa+(it.oa[it.a]?' — الصحيح: '+it.oa[it.a]:'');
+    d.querySelector('.y').textContent='Your answer: '+(y===null?'—':K[y]+') '+it.o[y]);
+    d.querySelector('.c').textContent='Correct: '+K[it.a]+') '+it.o[it.a]});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('again').onclick=start;
+$('wrongOnly').onclick=()=>build(set.filter((it,i)=>ans[i]!==it.a));
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lec=b.dataset.l;
+  [...$('pick').children].forEach(x=>x.setAttribute('aria-pressed',x===b));start()});
+$('shuf').onchange=start;$('shufO').onchange=start;
+const setTr=on=>{document.body.classList.toggle('tr',on);$('tr').checked=on;trq=[];if(set.length&&$('res').style.display!=='block')show();try{localStorage.setItem('quiz8086-tr',on?'1':'0')}catch(e){}};
+try{if(localStorage.getItem('quiz8086-tr')==='1')setTr(true)}catch(e){}
+$('tr').onchange=e=>setTr(e.target.checked);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||$('res').style.display==='block')return;
+  if(e.key==='ArrowLeft')$('next').click();else if(e.key==='ArrowRight')$('prev').click()});
+start();
+}
+</script>
+</body>
+</html>
